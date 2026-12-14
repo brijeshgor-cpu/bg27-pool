@@ -20,7 +20,7 @@ const r=await p.evaluate(async()=>{const P=window.POOL,out={};
  // 6 break
  const G=P.Gm;const t0=performance.now();const bb=G.balls.map(x=>({...x}));P.strike(bb[0],Math.atan2(P.L/4-bb[0].y,-bb[0].x),1,0,0);const eb=P.simulate(bb);out.break={pots:eb.pot,ms:(performance.now()-t0).toFixed(0)};
  // 7 throw: slow 45deg cut, measure object ball angle vs geometric
- bs=[mk(0,0,-0.3),mk(1,Math.sin(Math.PI/4)*2*P.R,0)];P.strike(bs[0],Math.PI/2,0.15,0,-0.0);
+ bs=[mk(0,0,-0.3),mk(1,Math.sin(Math.PI/4)*2*P.R,0)];P.strike(bs[0],Math.PI/2,0.25,0,0);
  const e7=P.newEv();c=0;for(let k=0;k<20000;k++){P.step(bs,e7);if(e7.first!=null){if(++c>3)break}}
  out.throw45=(45-(90-Math.atan2(bs[1].vy,bs[1].vx)*180/Math.PI)).toFixed(2);
  return out});
