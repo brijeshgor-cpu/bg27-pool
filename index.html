@@ -120,7 +120,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);outli
 {
 const $=s=>document.querySelector(s);
 /* ---------- physics constants (SI units, compact table, regulation balls) ---------- */
-const R=0.028575,W=0.76,L=1.52,HW=W/2,HL=L/2,G=9.81,MU_S=0.2,MU_R=0.01,MU_SP=0.044,MU_C=0.14,E_B=0.95,IK=1/(0.4*R*R),DT=1/1000;
+const R=0.028575,W=0.76,L=1.52,HW=W/2,HL=L/2,G=9.81,MU_S=0.2,MU_R=0.0085,DRAG=0.012,MU_SP=0.044,MU_W=0.14,E_B=0.95,IK=1/(0.4*R*R),DT=1/1000;
 const CC=0.078,SM=0.064,CW=0.036,RW=0.05;
 const RGB={0:[246,244,238],1:[247,196,60],2:[47,107,255],3:[244,72,64],4:[139,92,246],5:[255,138,42],6:[25,180,122],7:[120,36,52],8:[22,22,26]};
 const col=n=>RGB[n>8?n-8:n];
@@ -128,11 +128,11 @@ const inG=(n,g)=>g==='solids'?n>=1&&n<=7:n>=9&&n<=15;
 const SEG=[],sg=(a,b,c,d)=>SEG.push([a,b,c,d]);
 for(const s of[1,-1]){sg(-HW+CC,s*HL,HW-CC,s*HL);sg(s*HW,HL-CC,s*HW,SM);sg(s*HW,-SM,s*HW,-HL+CC)}
 for(const sx of[1,-1])for(const sy of[1,-1]){
- sg(sx*(HW-CC),sy*HL,sx*(HW-CC+.045),sy*(HL+.045));
- sg(sx*HW,sy*(HL-CC),sx*(HW+.045),sy*(HL-CC+.045));
+ sg(sx*(HW-CC),sy*HL,sx*(HW-CC+.064*Math.cos(.70)),sy*(HL+.064*Math.sin(.70)));
+ sg(sx*HW,sy*(HL-CC),sx*(HW+.064*Math.sin(.70)),sy*(HL-CC+.064*Math.cos(.70)));
  sg(sx*HW,sy*SM,sx*(HW+.05),sy*(SM-.012));
 }
-const POCK=[[HW,HL,.065],[-HW,HL,.065],[HW,-HL,.065],[-HW,-HL,.065],[HW+.035,0,.06],[-HW-.035,0,.06]];
+const POCK=[[HW+.014,HL+.014,.058],[-HW-.014,HL+.014,.058],[HW+.014,-HL-.014,.058],[-HW-.014,-HL-.014,.058],[HW+.03,0,.054],[-HW-.03,0,.054]];
 const AIM=[[HW-.016,HL-.016,0],[-HW+.016,HL-.016,0],[HW-.016,-HL+.016,0],[-HW+.016,-HL+.016,0],[HW+.01,0,1],[-HW-.01,0,1]];
 const newEv=()=>({first:null,rail:false,pot:[],snd:[]});
 
@@ -145,7 +145,7 @@ function cloth(b){
   else{b.vx-=dv*ux/us;b.vy-=dv*uy/us;const k=2.5*dv/R;b.wx-=k*uy/us;b.wy+=k*ux/us}
  }else{
   const sp=Math.hypot(b.vx,b.vy);
-  if(sp>0){const d=MU_R*G*DT;if(sp<=d){b.vx=b.vy=0}else{const f=(sp-d)/sp;b.vx*=f;b.vy*=f}b.wx=-b.vy/R;b.wy=b.vx/R}
+  if(sp>0){const d=(MU_R*G+DRAG*sp)*DT;if(sp<=d){b.vx=b.vy=0}else{const f=(sp-d)/sp;b.vx*=f;b.vy*=f}b.wx=-b.vy/R;b.wy=b.vx/R}
  }
  if(b.wz){const d=2.5*MU_SP*G*DT/R;b.wz=Math.abs(b.wz)<=d?0:b.wz-Math.sign(b.wz)*d}
 }
@@ -165,15 +165,25 @@ function bb(a,b,ev){
   a.vx+=jx;a.vy+=jy;ang(a,R*nx,R*ny,0,jx,jy,jz);b.vx-=jx;b.vy-=jy;ang(b,-R*nx,-R*ny,0,-jx,-jy,-jz)}
  if(ev){if(ev.first==null){if(a.n===0)ev.first=b.n;else if(b.n===0)ev.first=a.n}ev.snd.push(['ball',vn])}
 }
-/* cushion: speed-dependent restitution; contact sits above the ball's centre, with friction, so spin changes the rebound */
+/* cushion: contact integrated in small impulse steps (after Mathavan et al. 2010).
+   The cushion nose touches above the ball's centre; friction acts at the cushion and at the table, and the
+   restitution phase returns e^2 of the compression work, with e falling as impact speed rises. */
 function cushion(b,nx,ny){
- const vn=b.vx*nx+b.vy*ny;if(vn>=0)return;
- const e=Math.max(.6,.86-.045*-vn),Jn=-(1+e)*vn,rx=-nx*R*.963,ry=-ny*R*.963,rz=R*.27;
- let ux=b.vx+(b.wy*rz-b.wz*ry),uy=b.vy+(b.wz*rx-b.wx*rz),uz=b.wx*ry-b.wy*rx;
- const un=ux*nx+uy*ny;ux-=un*nx;uy-=un*ny;
- b.vx+=Jn*nx;b.vy+=Jn*ny;ang(b,rx,ry,rz,Jn*nx,Jn*ny,0);
- const ut=Math.hypot(ux,uy,uz);
- if(ut>1e-7){const Jt=Math.min(MU_C*Jn,ut/3.5),jx=-Jt*ux/ut,jy=-Jt*uy/ut,jz=-Jt*uz/ut;b.vx+=jx;b.vy+=jy;ang(b,rx,ry,rz,jx,jy,jz)}
+ const vn0=b.vx*nx+b.vy*ny;if(vn0>=0)return;
+ const st=.27,ct=Math.sqrt(1-st*st),rIx=-nx*R*ct,rIy=-ny*R*ct,rIz=R*st,NIx=nx*ct,NIy=ny*ct,NIz=-st;
+ const e=Math.max(.68,.92-.05*-vn0),dP=(1+e)*-vn0/ct/150;
+ let Wc=0,W=0,rest=false;
+ for(let k=0;k<900;k++){
+  const uIx=b.vx+(b.wy*rIz-b.wz*rIy),uIy=b.vy+(b.wz*rIx-b.wx*rIz),uIz=b.wx*rIy-b.wy*rIx,un=uIx*NIx+uIy*NIy+uIz*NIz;
+  if(!rest&&un>=0)rest=true;
+  if(rest){if(W>=e*e*Wc)break;W+=un*dP}else Wc-=un*dP;
+  let fx=0,fy=0,fz=0;const sx=uIx-un*NIx,sy=uIy-un*NIy,sz=uIz-un*NIz,sl=Math.hypot(sx,sy,sz);
+  if(sl>1e-7){const f=Math.min(MU_W*dP,sl/3.5);fx=-f*sx/sl;fy=-f*sy/sl;fz=-f*sz/sl}
+  let gx=0,gy=0;const cx=b.vx-R*b.wy,cy=b.vy+R*b.wx,sc=Math.hypot(cx,cy);
+  if(sc>1e-7){const f=Math.min(MU_S*st*dP,sc/3.5);gx=-f*cx/sc;gy=-f*cy/sc}
+  b.vx+=NIx*dP+fx+gx;b.vy+=NIy*dP+fy+gy;
+  ang(b,rIx,rIy,rIz,fx,fy,fz);ang(b,0,0,-R,gx,gy,0);
+ }
 }
 function segHit(b,s,ev){
  const ex=s[2]-s[0],ey=s[3]-s[1];let t=((b.x-s[0])*ex+(b.y-s[1])*ey)/(ex*ex+ey*ey);t=t<0?0:t>1?1:t;
@@ -196,10 +206,10 @@ function step(bs,ev){
 }
 const rest=bs=>bs.every(b=>!b.on||(b.vx===0&&b.vy===0&&Math.abs(b.wx)<1e-6&&Math.abs(b.wy)<1e-6));
 function simulate(bs){const ev=newEv();for(let k=0;k<30000;k++){step(bs,ev);if(k%25===0&&rest(bs))break}return ev}
-const vOf=p=>.1+8.9*p*p;const CUE_Y=-L/4-.1;
+const vOf=p=>.15+7.85*Math.pow(p,1.9);const CUE_Y=-L/4-.1;
 /* cue strike: offset a (side) and b (vertical) in ball radii, up to 0.5; slight squirt away from the side struck */
 function strike(c,a0,p,a,b){
- const an=a0+.02*a,V=vOf(p),dx=Math.cos(an),dy=Math.sin(an),k=2.5*V/R;
+ const an=a0+.02*a,V=vOf(p)*4.2/(4.2+2.5*(a*a+b*b)),dx=Math.cos(an),dy=Math.sin(an),k=2.5*V/R;
  c.vx=V*dx;c.vy=V*dy;c.wx=-dy*k*b;c.wy=dx*k*b;c.wz=k*a;
 }
 

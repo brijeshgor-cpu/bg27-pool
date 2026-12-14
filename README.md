@@ -12,11 +12,11 @@ A 2D, top-down 8-ball pool game against a computer opponent (Alex). One HTML fil
 
 ## Physics
 Units are SI, on a compact 1.52 × 0.76 m table with regulation 57.15 mm balls, stepped at 1,000 Hz.
-- **Cloth:** sliding friction (μ 0.2) until the ball rolls, then rolling resistance (μ 0.01); side spin decays on its own.
-- **Ball to ball:** restitution 0.95, with speed-dependent ball-to-ball friction, giving cut-induced throw (about 2°) and spin-induced throw.
-- **Cushions:** speed-dependent restitution (0.86 down to 0.6); the contact point sits above the ball's centre and has friction, so english changes the rebound angle.
-- **Cue strike:** tip offset up to half the ball's radius gives follow, draw and side spin, plus a small squirt.
-- **Pockets:** shaped jaws, so balls can rattle out.
+- **Cloth:** sliding friction (μ 0.2) until the ball rolls, then rolling resistance (μ 0.0085) plus a small drag that grows with speed (cloth deformation). Side spin decays on its own.
+- **Ball to ball:** restitution 0.95, with speed-dependent ball-to-ball friction, giving cut-induced throw (about 2–3°) and spin transfer.
+- **Cushions:** contact is integrated in small impulse steps, after Mathavan et al. (2010). The nose touches above the ball's centre, friction acts at the cushion and at the table, and restitution falls with impact speed. A rolling ball comes back at 86% of its speed at 0.5 m/s, falling to 69% at 5 m/s, and english bends the rebound as on a real table.
+- **Pockets:** a ball drops only when its centre passes over the hole. The corner jaws narrow slightly, so jaw hits can rattle out.
+- **Cue:** power runs from 0.15 to 8 m/s on a curve. Off-centre hits make the ball go slower than a centre hit at the same power, using the real cue-to-ball mass ratio. Side spin adds a small squirt.
 
 ## Rules (8-ball)
 - The first legally potted ball after the break decides solids or stripes.
