@@ -2,6 +2,14 @@
 
 A 2D, top-down 8-ball pool game against a computer opponent (Alex). One HTML file, no build step: open `index.html` in a browser, on a phone or a desktop.
 
+## Controls
+- **Aim:** drag on the table; the cue points at your finger.
+- **Fine aim:** drag the ridged wheel (bottom right) up or down.
+- **Shoot:** slide the blue button to the right to set power, then let go. Slide back to the start to cancel.
+- **Spin:** the cue-ball button (bottom left) sets follow, draw and side spin.
+- **Ball in hand:** drag the cue ball.
+- **Keyboard:** arrows aim (Shift for fine) and set power, and Space shoots.
+
 ## Physics
 Units are SI, on a 6 ft table with regulation 57.15 mm balls, stepped at 1,000 Hz.
 - **Cloth:** sliding friction (μ 0.2) until the ball rolls, then rolling resistance (μ 0.01); side spin decays on its own.
