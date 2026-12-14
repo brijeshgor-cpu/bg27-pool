@@ -2,6 +2,13 @@
 
 A 2D, top-down 8-ball pool game against a computer opponent (Alex). One HTML file, no build step: open `index.html` in a browser, on a phone or a desktop.
 
+## Game modes
+The game opens on a home screen. The logo button in the header returns to it, and an unfinished game can be continued from there.
+- **Quick match:** 8-ball against Alex at the difficulty set in Settings.
+- **Tournament:** an 8-player knockout against computer players of rising skill. The quarter-finals and semi-finals are first to 2 frames, the final first to 3. Other matches are simulated by player rating. Progress is saved.
+- **Daily challenge:** the same seeded layout for everyone each day, with 6–8 balls and par = balls + 2. Pot them all in any order. A scratch costs a shot. Golf-style result (birdie, par, bogey), your best score, a daily streak, and Copy result.
+- **Practice:** a full rack, cue ball in hand, no fouls. Undo, re-rack, and drag any ball to set up a shot.
+
 ## Controls
 - **Aim:** drag on the table; the cue points at your finger.
 - **Fine aim:** drag the ridged wheel (bottom right) up or down.
