@@ -119,9 +119,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);outli
 <script>
 {
 const $=s=>document.querySelector(s);
-/* ---------- physics constants (SI units, 6 ft table) ---------- */
-const R=0.028575,W=0.84,L=1.68,HW=W/2,HL=L/2,G=9.81,MU_S=0.2,MU_R=0.01,MU_SP=0.044,MU_C=0.14,E_B=0.95,IK=1/(0.4*R*R),DT=1/1000;
-const CC=0.08,SM=0.065,CW=0.038,RW=0.05;
+/* ---------- physics constants (SI units, compact table, regulation balls) ---------- */
+const R=0.028575,W=0.76,L=1.52,HW=W/2,HL=L/2,G=9.81,MU_S=0.2,MU_R=0.01,MU_SP=0.044,MU_C=0.14,E_B=0.95,IK=1/(0.4*R*R),DT=1/1000;
+const CC=0.078,SM=0.064,CW=0.036,RW=0.05;
 const RGB={0:[246,244,238],1:[247,196,60],2:[47,107,255],3:[244,72,64],4:[139,92,246],5:[255,138,42],6:[25,180,122],7:[120,36,52],8:[22,22,26]};
 const col=n=>RGB[n>8?n-8:n];
 const inG=(n,g)=>g==='solids'?n>=1&&n<=7:n>=9&&n<=15;
@@ -423,7 +423,7 @@ const X=x=>OX+x*S,Y=y=>OY-y*S;
 function resize(){
  cw=tw.clientWidth;ch=tw.clientHeight;dpr=Math.min(3,window.devicePixelRatio||1);
  cv.width=cw*dpr;cv.height=ch*dpr;tc.width=cw*dpr;tc.height=ch*dpr;
- const TW=HW+CW+RW,TL=HL+CW+RW;S=Math.min(cw/(2*TW),ch/(2*TL))*.93;OX=cw/2;OY=ch/2;drawTable();
+ const TW=HW+CW+RW,TL=HL+CW+RW;S=Math.min(cw/(2*TW),ch/(2*TL))*.95;OX=cw/2;OY=ch/2;drawTable();
 }
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function poly(c,pts){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.closePath()}
@@ -437,32 +437,45 @@ function logo(c,x,y,s,a){
 }
 function drawTable(){
  const c=tc.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cw,ch);
- const TW=HW+CW+RW,TL=HL+CW+RW,rad=.06*S,ox=X(-TW),oy=Y(TL),ow=2*TW*S,oh=2*TL*S;
- c.save();c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=40;c.shadowOffsetY=16;
- const rg=c.createLinearGradient(ox,0,ox+ow,0);rg.addColorStop(0,'#16161a');rg.addColorStop(.5,'#232329');rg.addColorStop(1,'#16161a');
- c.fillStyle=rg;rr(c,ox,oy,ow,oh,rad);c.fill();c.restore();
- c.strokeStyle='rgba(255,255,255,.09)';c.lineWidth=1;rr(c,ox+.5,oy+.5,ow-1,oh-1,rad);c.stroke();
- // cushions and cloth
- c.fillStyle='#5e0c1b';c.fillRect(X(-HW-CW),Y(HL+CW),2*(HW+CW)*S,2*(HL+CW)*S);
- const g=c.createRadialGradient(X(0),Y(0),0,X(0),Y(0),HL*S*1.1);g.addColorStop(0,'#b4203a');g.addColorStop(.6,'#9a172e');g.addColorStop(1,'#7a0f22');
+ const TW=HW+CW+RW,TL=HL+CW+RW,rad=.055*S,ox=X(-TW),oy=Y(TL),ow=2*TW*S,oh=2*TL*S;
+ // rail: dark bevelled frame
+ c.save();c.shadowColor='rgba(0,0,0,.75)';c.shadowBlur=36;c.shadowOffsetY=14;
+ let g=c.createLinearGradient(0,oy,0,oy+oh);g.addColorStop(0,'#2a2b31');g.addColorStop(.5,'#1d1e23');g.addColorStop(1,'#151519');
+ c.fillStyle=g;rr(c,ox,oy,ow,oh,rad);c.fill();c.restore();
+ c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1;rr(c,ox+.5,oy+.5,ow-1,oh-1,rad);c.stroke();
+ const ix=X(-HW-CW),iy=Y(HL+CW),iw=2*(HW+CW)*S,ih=2*(HL+CW)*S;
+ c.strokeStyle='rgba(0,0,0,.6)';c.lineWidth=Math.max(2,.008*S);c.strokeRect(ix-1,iy-1,iw+2,ih+2);
+ // pocket throats (dark), then cloth, then cushions on top
+ c.fillStyle='#0a0506';c.fillRect(ix,iy,iw,ih);
+ g=c.createRadialGradient(X(0),Y(0),0,X(0),Y(0),HL*S*1.05);g.addColorStop(0,'#b7223c');g.addColorStop(.55,'#a01a32');g.addColorStop(1,'#760e21');
  c.fillStyle=g;c.fillRect(X(-HW),Y(HL),W*S,L*S);
- c.save();c.globalAlpha=.05;c.globalCompositeOperation='overlay';c.fillStyle=c.createPattern(noise(),'repeat');c.fillRect(X(-HW-CW),Y(HL+CW),2*(HW+CW)*S,2*(HL+CW)*S);c.restore();
- c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=Math.max(1,.003*S);c.strokeRect(X(-HW),Y(HL),W*S,L*S);
- c.strokeStyle='rgba(255,170,180,.16)';c.lineWidth=Math.max(1,.003*S);
- for(const sg2 of SEG.slice(0,6)){c.beginPath();c.moveTo(X(sg2[0]),Y(sg2[1]));c.lineTo(X(sg2[2]),Y(sg2[3]));c.stroke()}
+ // felt grain at device resolution
+ c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=.09;c.globalCompositeOperation='overlay';c.fillStyle=c.createPattern(noise(),'repeat');c.fillRect(X(-HW)*dpr,Y(HL)*dpr,W*S*dpr,L*S*dpr);c.restore();
  // logo, head string, foot spot
- logo(c,X(0),Y(0),.11*S,.11);
+ logo(c,X(0),Y(0),.1*S,.12);
  c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=1;c.setLineDash([3,5]);c.beginPath();c.moveTo(X(-HW),Y(-L/4));c.lineTo(X(HW),Y(-L/4));c.stroke();c.setLineDash([]);
- c.fillStyle='rgba(255,255,255,.22)';c.beginPath();c.arc(X(0),Y(L/4),Math.max(1.5,.005*S),0,7);c.fill();
- // pockets: rounded slots
- c.save();rr(c,ox,oy,ow,oh,rad);c.clip();
- const dk='#060607',d=Math.SQRT1_2;
- const hole=(x,y,r)=>{const hg=c.createRadialGradient(X(x),Y(y),0,X(x),Y(y),r*S);hg.addColorStop(0,'#000');hg.addColorStop(.7,'#060607');hg.addColorStop(1,'#141418');c.fillStyle=hg;c.beginPath();c.arc(X(x),Y(y),r*S,0,7);c.fill();c.strokeStyle='rgba(255,255,255,.07)';c.lineWidth=1;c.stroke()};
- c.fillStyle=dk;
- for(const sx of[1,-1]){for(const sy of[1,-1])hole(sx*(HW-.004),sy*(HL-.004),.077);hole(sx*(HW+.01),0,.068)}
- c.restore();
- // diamonds: small pearl dots
- c.fillStyle='rgba(255,255,255,.4)';const dr=Math.max(1.2,.005*S),rm=CW+RW*.5;
+ c.fillStyle='rgba(255,255,255,.25)';c.beginPath();c.arc(X(0),Y(L/4),Math.max(1.5,.005*S),0,7);c.fill();
+ // cushion shadow cast on the cloth
+ const sw=.022*S;
+ const shade=(x,y,w,h,x0,y0,x1,y1)=>{const sg=c.createLinearGradient(x0,y0,x1,y1);sg.addColorStop(0,'rgba(0,0,0,.42)');sg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sg;c.fillRect(x,y,w,h)};
+ shade(X(-HW),Y(HL),W*S,sw,0,Y(HL),0,Y(HL)+sw);
+ shade(X(-HW),Y(-HL)-sw*.6,W*S,sw*.6,0,Y(-HL),0,Y(-HL)-sw*.6);
+ shade(X(-HW),Y(HL),sw,L*S,X(-HW),0,X(-HW)+sw,0);
+ shade(X(HW)-sw,Y(HL),sw,L*S,X(HW),0,X(HW)-sw,0);
+ // cushions: bevelled strips with angled jaws
+ const cush=(pts,ax,ay,bx,by)=>{poly(c,pts);const cg=c.createLinearGradient(X(ax),Y(ay),X(bx),Y(by));cg.addColorStop(0,'#4f0815');cg.addColorStop(.55,'#7c1124');cg.addColorStop(1,'#a51d36');c.fillStyle=cg;c.fill();
+  c.strokeStyle='rgba(255,190,200,.35)';c.lineWidth=Math.max(1,.0028*S);c.beginPath();c.moveTo(X(pts[0][0]),Y(pts[0][1]));c.lineTo(X(pts[1][0]),Y(pts[1][1]));c.stroke()};
+ for(const sy of[1,-1])cush([[-HW+CC,sy*HL],[HW-CC,sy*HL],[HW-CC+CW,sy*(HL+CW)],[-HW+CC-CW,sy*(HL+CW)]],0,sy*(HL+CW),0,sy*HL);
+ for(const sx of[1,-1])for(const sy of[1,-1])cush([[sx*HW,sy*(HL-CC)],[sx*HW,sy*SM],[sx*(HW+CW),sy*(SM-.01)],[sx*(HW+CW),sy*(HL-CC+CW)]],sx*(HW+CW),0,sx*HW,0);
+ // thin metallic line where cushion meets rail
+ c.strokeStyle='rgba(220,225,235,.28)';c.lineWidth=Math.max(1,.0025*S);c.strokeRect(ix,iy,iw,ih);
+ // pockets with rims
+ const hole=(x,y,r)=>{c.beginPath();c.arc(X(x),Y(y),(r+.007)*S,0,7);c.fillStyle='#2c2d33';c.fill();
+  const hg=c.createRadialGradient(X(x)-r*S*.2,Y(y)+r*S*.25,0,X(x),Y(y),r*S);hg.addColorStop(0,'#000');hg.addColorStop(.75,'#050506');hg.addColorStop(1,'#16161a');
+  c.fillStyle=hg;c.beginPath();c.arc(X(x),Y(y),r*S,0,7);c.fill();c.strokeStyle='rgba(255,255,255,.1)';c.lineWidth=1;c.beginPath();c.arc(X(x),Y(y),(r+.007)*S,0,7);c.stroke()};
+ for(const sx of[1,-1]){for(const sy of[1,-1])hole(sx*(HW+.014),sy*(HL+.014),.06);hole(sx*(HW+.03),0,.056)}
+ // diamonds
+ c.fillStyle='rgba(255,255,255,.55)';const dr=Math.max(1.3,.0048*S),rm=CW+RW*.52;
  for(const k of[-3,-2,-1,1,2,3])for(const sx of[1,-1]){c.beginPath();c.arc(X(sx*(HW+rm)),Y(k*L/8),dr,0,7);c.fill()}
  for(const k of[-1,0,1])for(const sy of[1,-1]){c.beginPath();c.arc(X(k*W/4),Y(sy*(HL+rm)),dr,0,7);c.fill()}
 }
@@ -476,7 +489,7 @@ function sprite(b){
  for(let j=0;j<sz;j++){const y=-(j+.5-h)/rp;for(let i=0;i<sz;i++){const x=(i+.5-h)/rp,r2=x*x+y*y;if(r2>1)continue;
   const z=Math.sqrt(1-r2),q0=M[0]*x+M[3]*y+M[6]*z,q2=M[2]*x+M[5]*y+M[8]*z;
   let c=C;if(b.n!==0&&Math.abs(q2)>.85)c=RGB[0];else if(st&&Math.abs(q0)>.5)c=RGB[0];
-  const df=Math.max(0,x*LX+y*LY+z*LZ),nh=Math.max(0,(x*HX+y*HY+z*HZ)/HN),sh=(.5+.55*df)*(1-.35*(1-z)**3),sp=(Math.pow(nh,140)*.85+Math.pow(nh,14)*.07)*255;
+  const df=Math.max(0,x*LX+y*LY+z*LZ),nh=Math.max(0,(x*HX+y*HY+z*HZ)/HN),sh=(.42+.68*df)*(1-.4*(1-z)**3),sp=(Math.pow(nh,90)*1.05+Math.pow(nh,9)*.12)*255;
   const o=(j*sz+i)*4;d[o]=Math.min(255,c[0]*sh+sp);d[o+1]=Math.min(255,c[1]*sh+sp);d[o+2]=Math.min(255,c[2]*sh+sp);
   d[o+3]=r2>edge?Math.max(0,Math.min(255,(1-Math.sqrt(r2))*rp*255/1.6+40)):255}}
  x2.putImageData(img,0,0);
